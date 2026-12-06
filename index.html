@@ -28,6 +28,9 @@ body.info .h svg{width:26px;height:26px}
 body.date .w{display:none}
 #dt{display:none;text-align:right;font-weight:500;font-size:13px;color:#64748b;padding:2px 2px 0 0;white-space:nowrap}
 body.date #dt{display:block}
+#tp{display:none;white-space:nowrap;line-height:1;letter-spacing:-.5px}
+body.temp .w{display:none}
+body.temp #tp{display:block}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes drift{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
 @keyframes fall{from{transform:translateY(-3px);opacity:0}30%{opacity:1}to{transform:translateY(5px);opacity:0}}
@@ -41,6 +44,7 @@ body.date #dt{display:block}
 </head>
 <body>
 <div id="dt"></div>
+<div id="tp"></div>
 <div class="w">
   <div class="ic" id="ic"></div>
   <div class="txt">
@@ -54,6 +58,7 @@ const Q=new URLSearchParams(location.search);
 const num=(k,d)=>{const v=parseFloat(Q.get(k));return isFinite(v)?v:d;};
 const LAT=num('lat',55.508496), LON=num('lon',23.773687);
 const TZ=Q.get('tz')||'Europe/Vilnius';if(Q.has('icon'))document.body.classList.add('icon');if(Q.has('info'))document.body.classList.add('info');
+if(Q.has('temp')){document.body.classList.add('temp');const tp=document.getElementById('tp');tp.style.fontSize=num('fs',44)+'px';tp.style.fontWeight=Q.get('fw')||'800';tp.style.color='#'+(Q.get('c')||'3b82b0').replace(/[^0-9a-fA-F]/g,'');tp.style.textAlign=Q.get('al')||'right';}
 
 const TXT={0:'Giedra',1:'Mažai debesuota',2:'Debesuota su pragiedruliais',3:'Apsiniaukę',45:'Rūkas',48:'Rūkas su šerkšnu',
 51:'Silpna dulksna',53:'Dulksna',55:'Smarki dulksna',56:'Lijundra',57:'Smarki lijundra',
@@ -93,6 +98,7 @@ async function getData(){
 }
 function render(d){
     const c=d.current;
+    const tp=document.getElementById('tp');if(tp)tp.textContent=c.temperature_2m.toFixed(1)+'°C';
     document.getElementById('ic').innerHTML=svg(c.weather_code,c.is_day);
     document.getElementById('ic').title=TXT[c.weather_code]||'';
     document.getElementById('t').textContent=TXT[c.weather_code]||'—';
