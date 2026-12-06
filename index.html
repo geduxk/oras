@@ -58,7 +58,7 @@ const Q=new URLSearchParams(location.search);
 const num=(k,d)=>{const v=parseFloat(Q.get(k));return isFinite(v)?v:d;};
 const LAT=num('lat',55.508496), LON=num('lon',23.773687);
 const TZ=Q.get('tz')||'Europe/Vilnius';if(Q.has('icon'))document.body.classList.add('icon');if(Q.has('info'))document.body.classList.add('info');
-if(Q.has('temp')){document.body.classList.add('temp');const tp=document.getElementById('tp');tp.style.fontSize=num('fs',44)+'px';tp.style.fontWeight=Q.get('fw')||'800';tp.style.color='#'+(Q.get('c')||'3b82b0').replace(/[^0-9a-fA-F]/g,'');tp.style.textAlign=Q.get('al')||'right';}
+if(Q.has('temp')){document.body.classList.add('temp');const tp=document.getElementById('tp');tp.style.fontSize=num('fs',44)+'px';tp.style.fontWeight=Q.get('fw')||'800';if(Q.get('c'))tp.style.color='#'+Q.get('c').replace(/[^0-9a-fA-F]/g,'');tp.style.textAlign=Q.get('al')||'right';}
 
 const TXT={0:'Giedra',1:'Mažai debesuota',2:'Debesuota su pragiedruliais',3:'Apsiniaukę',45:'Rūkas',48:'Rūkas su šerkšnu',
 51:'Silpna dulksna',53:'Dulksna',55:'Smarki dulksna',56:'Lijundra',57:'Smarki lijundra',
@@ -98,7 +98,7 @@ async function getData(){
 }
 function render(d){
     const c=d.current;
-    const tp=document.getElementById('tp');if(tp)tp.textContent=c.temperature_2m.toFixed(1)+'°C';
+    const tp=document.getElementById('tp');if(tp){const T=c.temperature_2m;tp.textContent=T.toFixed(1)+'°C';if(!Q.get('c'))tp.style.color=T<0?'#2563eb':T<10?'#0891b2':T<20?'#16a34a':T<30?'#d97706':'#dc2626';}
     document.getElementById('ic').innerHTML=svg(c.weather_code,c.is_day);
     document.getElementById('ic').title=TXT[c.weather_code]||'';
     document.getElementById('t').textContent=TXT[c.weather_code]||'—';
